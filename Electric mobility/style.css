@@ -1,0 +1,452 @@
+/* ===================================
+   --- DARK MODE THEME STYLESHEET ---
+   ===================================
+*/
+
+/* Basic reset and font */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    background-color: #111827; /* Very Dark Blue */
+    color: #f9fafb; /* Off-white */
+    overflow: hidden; /* Prevent body scroll */
+}
+
+.dashboard-container {
+    display: grid;
+    grid-template-columns: 240px 1fr; /* Sidebar width and main content */
+    grid-template-rows: 100vh;
+    grid-template-areas: "sidebar main";
+}
+
+/* --- Sidebar --- */
+.sidebar {
+    grid-area: sidebar;
+    background-color: #1f2937; /* Dark Gray-Blue */
+    color: #f9fafb;
+    padding: 20px;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    z-index: 10;
+    overflow-y: auto; /* Allow sidebar to scroll if content is long */
+}
+
+.sidebar-header {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin-bottom: 10px;
+}
+
+.sidebar ul li a {
+    color: #d1d5db; /* Light Gray */
+    text-decoration: none;
+    display: flex; /* Changed to flex for icon alignment */
+    align-items: center;
+    padding: 10px 15px;
+    border-radius: 6px;
+    transition: background-color 0.3s, color 0.3s;
+    font-weight: 500;
+}
+
+.sidebar ul li a:hover {
+    background-color: #374151; /* Lighter Gray */
+    color: #fff;
+}
+
+.sidebar ul li a.active {
+    background-color: #0ea5e9; /* Bright Blue Accent */
+    color: #fff;
+    font-weight: 600;
+}
+
+.sidebar-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 12px;
+    stroke-width: 2px;
+}
+
+/* --- Main Content --- */
+.main-content {
+    grid-area: main;
+    overflow-y: auto; /* Allows scrolling on main content area */
+    padding: 24px;
+}
+
+/* --- Header --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.user-info {
+    font-weight: 500;
+    color: #9ca3af; /* Muted Gray */
+}
+
+/* --- KPI Cards --- */
+.kpi-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Responsive grid */
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.card {
+    background-color: #1f2937; /* Dark Gray-Blue */
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #374151; /* Lighter Gray Border */
+    margin-bottom: 24px; /* Added for strategy page layout */
+}
+
+.card h3 {
+    margin-top: 0;
+    font-size: 1rem;
+    color: #9ca3af; /* Muted Gray */
+    font-weight: 500;
+}
+
+.card p {
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0;
+    color: #f9fafb; /* Off-white */
+}
+
+/* Specific override for strategy card */
+.card.strategy-card h3 {
+    color: #0ea5e9; /* Blue title */
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.card.strategy-card p {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #d1d5db; /* Lighter text */
+}
+
+.card.strategy-card ul {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #d1d5db;
+    padding-left: 20px;
+    margin-top: 10px;
+}
+
+/* --- Charts --- */
+.chart-container-wrapper {
+    background-color: #1f2937;
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid #374151;
+    margin-bottom: 24px; /* Added margin */
+}
+
+.chart-container {
+    height: 400px; /* Give canvas a defined height */
+}
+
+.chart-container h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #f9fafb;
+}
+
+/* --- Fleet Status Table --- */
+.table-container {
+    background-color: #1f2937;
+    border-radius: 8px;
+    border: 1px solid #374151;
+    overflow: hidden; /* For rounded corners on table */
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #374151;
+}
+
+thead th {
+    background-color: #374151;
+    font-weight: 600;
+    color: #d1d5db;
+}
+
+tbody tr {
+    transition: background-color 0.2s;
+}
+
+tbody tr:hover {
+    background-color: #374151;
+}
+
+/* --- Interactive Status Select --- */
+.vehicle-status-select {
+    background-color: #374151; /* Default background */
+    color: #f9fafb;
+    border: 1px solid #4b5563;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.8rem;
+    -webkit-appearance: none; /* Remove default styles */
+    -moz-appearance: none;
+    appearance: none;
+    /* Add a custom dropdown arrow */
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%20%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 1.25em;
+    padding-right: 32px; /* Space for arrow */
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.vehicle-status-select:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 2px #0ea5e960;
+}
+
+.vehicle-status-select.status-charging { background-color: #1e3a8a; color: #bfdbfe; }
+.vehicle-status-select.status-discharging { background-color: #92400e; color: #fef3c7; }
+.vehicle-status-select.status-parked { background-color: #4b5563; color: #e5e7eb; }
+.vehicle-status-select.status-in-use { background-color: #166534; color: #dcfce7; }
+
+
+/* --- Settings & Add Vehicle Form --- */
+.form-container {
+    background-color: #1f2937;
+    border-radius: 8px;
+    padding: 24px;
+    border: 1px solid #374151;
+    max-width: 600px;
+    margin-bottom: 24px; /* Added margin */
+}
+
+.form-container-grid {
+     display: grid;
+     grid-template-columns: 1fr 1fr auto;
+     gap: 16px;
+     align-items: flex-end;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-container-grid .form-group {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #d1d5db;
+}
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #4b5563;
+    border-radius: 6px;
+    box-sizing: border-box; /* Important for 100% width */
+    font-size: 1rem;
+    background-color: #374151;
+    color: #f9fafb;
+}
+.form-input:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 2px #0ea5e960;
+}
+
+.button-primary {
+    background-color: #0ea5e9;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.button-primary:hover {
+    background-color: #0c85b9;
+}
+
+.form-container-grid .button-primary {
+    padding: 10px 20px; /* Match input height */
+    width: 100%;
+}
+
+
+/* --- Page Navigation Styles --- */
+/* This is no longer needed for SPA, but we keep it for consistency */
+.page-content {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Info Box Styles --- */
+.info-box {
+    background-color: #1f2937; /* Dark blue, matching cards */
+    border-left: 4px solid #0ea5e9; /* Blue accent */
+    padding: 16px;
+    margin-bottom: 24px;
+    border-radius: 6px;
+    color: #d1d5db;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    position: relative;
+}
+.info-box-hide {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.info-box-hide:hover {
+    color: #fff;
+}
+
+/* --- Strategy Visualization --- */
+.icon-bay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 6px;
+    margin-top: 8px;
+    margin-bottom: 16px;
+    min-height: 40px;
+    background-color: #111827; /* Darker background */
+}
+
+.bus-icon-visual,
+.charger-icon-visual {
+    width: 24px;
+    height: 36px;
+    border-radius: 4px;
+    border: 2px solid #4b5563;
+    background-color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.bus-icon-visual svg,
+.charger-icon-visual svg {
+    width: 16px;
+    height: 16px;
+    color: #9ca3af;
+    transition: all 0.3s;
+}
+
+/* Charger states */
+.charger-icon-visual.idle {
+    border-color: #374151;
+}
+.charger-icon-visual.idle svg {
+     color: #4b5563;
+}
+.charger-icon-visual.status-charging {
+    border-color: #16a34a; /* Green */
+}
+.charger-icon-visual.status-charging svg {
+     color: #16a34a;
+}
+.charger-icon-visual.status-discharging {
+    border-color: #d97706; /* Yellow */
+}
+.charger-icon-visual.status-discharging svg {
+     color: #d97706;
+}
+
+/* Bus states */
+.bus-icon-visual.status-parked {
+     border-color: #4b5563;
+     background-color: #374151;
+}
+ .bus-icon-visual.status-in-use {
+     border-color: #4b5563;
+     background-color: #374151;
+     opacity: 0.6;
+}
+.bus-icon-visual.status-charging {
+    border-color: #16a34a;
+    background-color: #166534; /* Dark Green */
+}
+.bus-icon-visual.status-charging svg {
+    color: #f9fafb;
+}
+.bus-icon-visual.status-discharging {
+    border-color: #d97706;
+    background-color: #92400e; /* Dark Yellow */
+}
+.bus-icon-visual.status-discharging svg {
+    color: #f9fafb;
+}
+
+
+/* --- Responsiveness --- */
+@media (max-width: 768px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas: "main";
+    }
+    
+    .sidebar {
+        display: none; 
+    }
+    
+    .form-container-grid {
+         grid-template-columns: 1fr;
+         gap: 16px;
+    }
+}
