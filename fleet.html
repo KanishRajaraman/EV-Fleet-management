@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Status - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- 
+          SIDEBAR 
+        -->
+        <nav class="sidebar">
+            <h2 class="sidebar-header">My-Fleet</h2>
+            <ul>
+                <li>
+                    <a href="index.html" class="nav-link" data-page="dashboard">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM10 6v12M14 6v12M4 10h16M4 14h16" />
+                        </svg>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <!-- Set 'active' -->
+                    <a href="fleet.html" class="nav-link active" data-page="fleet">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.921 1.913A.375.375 0 0017.625.375H6.375a.375.375 0 00-.296 1.538L3.02 9.578A.375.375 0 003 9.75v6.375c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V15h15.25v1.125c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V9.75a.375.375 0 00-.02-1.172l-3.059-7.665zM5.106 9h13.789l2.25 5.625H2.856L5.106 9zM6.75 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5zM17.25 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" />
+                        </svg>
+                        Fleet Status
+                    </a>
+                </li>
+                <li>
+                    <a href="analytics.html" class="nav-link" data-page="analytics">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25A1.125 1.125 0 019.75 19.875V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                        Grid Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="settings.html" class="nav-link" data-page="settings">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h3m-6.75 3h9.75M6.75 12h9.75m-9.75 3h9.75m-6.75 3h3m-9.75-12h16.5a1.5 1.5 0 011.5 1.5v16.5a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
+                        </svg>
+                        Settings
+                    </a>
+                </li>
+                <li>
+                    <a href="strategy.html" class="nav-link" data-page="strategy">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
+                        </svg>
+                        Strategy Guide
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 
+          MAIN CONTENT 
+        -->
+        <main class="main-content">
+            
+            <!-- ======================= -->
+            <!--   PAGE 2: FLEET STATUS  -->
+            <!-- ======================= -->
+            <section id="page-fleet" class="page-content active">
+                <header class="header">
+                    <h1>Fleet Status</h1>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Manage Your Fleet.</strong> Add new vehicles using the form. You can also change the live status of any vehicle by clicking the dropdown in the 'Status' column.
+                </div>
+                
+                <div class="form-container">
+                    <form id="add-vehicle-form" class="form-container-grid">
+                        <div class="form-group">
+                            <label for="vehicle-id">Vehicle ID (e.g., Bus-06)</label>
+                            <input type="text" id="vehicle-id" class="form-input" required>
+                        </div>
+                         <div class="form-group">
+                            <label for="vehicle-next-departure">Next Departure (e.g., 8:00 AM)</label>
+                            <input type="text" id="vehicle-next-departure" class="form-input" value="8:00 AM" required>
+                        </div>
+                        <button type="submit" class="button-primary">Add Vehicle</button>
+                    </form>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Status</th>
+                                <th>Battery (SoC)</th>
+                                <th>Next Departure</th>
+                                <th>System Health</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fleet-table-body">
+                            <!-- JS generates content here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add script links -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    
+</body>
+</html>

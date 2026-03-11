@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Fleet Dashboard</title>
+    
+    <style>
+        /* ===================================
+           --- DARK MODE THEME STYLESHEET ---
+           ===================================
+        */
+
+        /* Basic reset and font */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: #111827; /* Very Dark Blue */
+            color: #f9fafb; /* Off-white */
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 240px 1fr; /* Sidebar width and main content */
+            grid-template-rows: 100vh;
+            grid-template-areas: "sidebar main";
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: #1f2937; /* Dark Gray-Blue */
+            color: #f9fafb;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            overflow-y: auto; /* Allow sidebar to scroll if content is long */
+        }
+
+        .sidebar-header {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar ul li a {
+            color: #d1d5db; /* Light Gray */
+            text-decoration: none;
+            display: flex; /* Changed to flex for icon alignment */
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar ul li a:hover {
+            background-color: #374151; /* Lighter Gray */
+            color: #fff;
+        }
+
+        .sidebar ul li a.active {
+            background-color: #0ea5e9; /* Bright Blue Accent */
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .sidebar-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            stroke-width: 2px;
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            grid-area: main;
+            overflow-y: auto; /* Allows scrolling on main content area */
+            padding: 24px;
+        }
+
+        /* --- Header --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .user-info {
+            font-weight: 500;
+            color: #9ca3af; /* Muted Gray */
+        }
+
+        /* --- KPI Cards --- */
+        .kpi-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Responsive grid */
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: #1f2937; /* Dark Gray-Blue */
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #374151; /* Lighter Gray Border */
+            margin-bottom: 24px; /* Added for strategy page layout */
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: #9ca3af; /* Muted Gray */
+            font-weight: 500;
+        }
+
+        .card p {
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 0;
+            color: #f9fafb; /* Off-white */
+        }
+        
+        /* Specific override for strategy card */
+        .card.strategy-card h3 {
+            color: #0ea5e9; /* Blue title */
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .card.strategy-card p {
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #d1d5db; /* Lighter text */
+        }
+        
+        .card.strategy-card ul {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #d1d5db;
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        /* --- Charts --- */
+        .chart-container-wrapper {
+            background-color: #1f2937;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #374151;
+            margin-bottom: 24px; /* Added margin */
+        }
+
+        .chart-container {
+            height: 400px; /* Give canvas a defined height */
+        }
+
+        .chart-container h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #f9fafb;
+        }
+
+        /* --- Fleet Status Table --- */
+        .table-container {
+            background-color: #1f2937;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            overflow: hidden; /* For rounded corners on table */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+        }
+
+        thead th {
+            background-color: #374151;
+            font-weight: 600;
+            color: #d1d5db;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #374151;
+        }
+
+        /* --- Interactive Status Select --- */
+        .vehicle-status-select {
+            background-color: #374151; /* Default background */
+            color: #f9fafb;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.8rem;
+            -webkit-appearance: none; /* Remove default styles */
+            -moz-appearance: none;
+            appearance: none;
+            /* Add a custom dropdown arrow */
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%20%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 1.25em;
+            padding-right: 32px; /* Space for arrow */
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .vehicle-status-select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px #0ea5e960;
+        }
+        
+        .vehicle-status-select.status-charging { background-color: #1e3a8a; color: #bfdbfe; }
+        .vehicle-status-select.status-discharging { background-color: #92400e; color: #fef3c7; }
+        .vehicle-status-select.status-parked { background-color: #4b5563; color: #e5e7eb; }
+        .vehicle-status-select.status-in-use { background-color: #166534; color: #dcfce7; }
+
+
+        /* --- Settings & Add Vehicle Form --- */
+        .form-container {
+            background-color: #1f2937;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #374151;
+            max-width: 600px;
+            margin-bottom: 24px; /* Added margin */
+        }
+        
+        .form-container-grid {
+             display: grid;
+             grid-template-columns: 1fr 1fr auto;
+             gap: 16px;
+             align-items: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-container-grid .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #d1d5db;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            box-sizing: border-box; /* Important for 100% width */
+            font-size: 1rem;
+            background-color: #374151;
+            color: #f9fafb;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px #0ea5e960;
+        }
+
+        .button-primary {
+            background-color: #0ea5e9;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .button-primary:hover {
+            background-color: #0c85b9;
+        }
+        
+        .form-container-grid .button-primary {
+            padding: 10px 20px; /* Match input height */
+            width: 100%;
+        }
+
+
+        /* --- Page Navigation Styles --- */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Info Box Styles --- */
+        .info-box {
+            background-color: #1f2937; /* Dark blue, matching cards */
+            border-left: 4px solid #0ea5e9; /* Blue accent */
+            padding: 16px;
+            margin-bottom: 24px;
+            border-radius: 6px;
+            color: #d1d5db;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            position: relative;
+        }
+        .info-box-hide {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .info-box-hide:hover {
+            color: #fff;
+        }
+        
+        /* --- NEW: Strategy Visualization --- */
+        .icon-bay {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            margin-top: 8px;
+            margin-bottom: 16px;
+            min-height: 40px;
+            background-color: #111827; /* Darker background */
+        }
+
+        .bus-icon-visual,
+        .charger-icon-visual {
+            width: 24px;
+            height: 36px;
+            border-radius: 4px;
+            border: 2px solid #4b5563;
+            background-color: #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .bus-icon-visual svg,
+        .charger-icon-visual svg {
+            width: 16px;
+            height: 16px;
+            color: #9ca3af;
+            transition: all 0.3s;
+        }
+        
+        /* Charger states */
+        .charger-icon-visual.idle {
+            border-color: #374151;
+        }
+        .charger-icon-visual.idle svg {
+             color: #4b5563;
+        }
+        .charger-icon-visual.status-charging {
+            border-color: #16a34a; /* Green */
+        }
+        .charger-icon-visual.status-charging svg {
+             color: #16a34a;
+        }
+        .charger-icon-visual.status-discharging {
+            border-color: #d97706; /* Yellow */
+        }
+        .charger-icon-visual.status-discharging svg {
+             color: #d97706;
+        }
+        
+        /* Bus states */
+        .bus-icon-visual.status-parked {
+             border-color: #4b5563;
+             background-color: #374151;
+        }
+         .bus-icon-visual.status-in-use {
+             border-color: #4b5563;
+             background-color: #374151;
+             opacity: 0.6;
+        }
+        .bus-icon-visual.status-charging {
+            border-color: #16a34a;
+            background-color: #166534; /* Dark Green */
+        }
+        .bus-icon-visual.status-charging svg {
+            color: #f9fafb;
+        }
+        .bus-icon-visual.status-discharging {
+            border-color: #d97706;
+            background-color: #92400e; /* Dark Yellow */
+        }
+        .bus-icon-visual.status-discharging svg {
+            color: #f9fafb;
+        }
+
+
+        /* --- Responsiveness --- */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                grid-template-areas: "main";
+            }
+            
+            .sidebar {
+                display: none; 
+            }
+            
+            .form-container-grid {
+                 grid-template-columns: 1fr;
+                 gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- 
+          SIDEBAR 
+        -->
+        <nav class="sidebar">
+            <h2 class="sidebar-header">My-Fleet</h2>
+            <ul>
+                <li>
+                    <a href="#" class="nav-link active" data-page="dashboard">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM10 6v12M14 6v12M4 10h16M4 14h16" />
+                        </svg>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link" data-page="fleet">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.921 1.913A.375.375 0 0017.625.375H6.375a.375.375 0 00-.296 1.538L3.02 9.578A.375.375 0 003 9.75v6.375c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V15h15.25v1.125c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V9.75a.375.375 0 00-.02-1.172l-3.059-7.665zM5.106 9h13.789l2.25 5.625H2.856L5.106 9zM6.75 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5zM17.25 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" />
+                        </svg>
+                        Fleet Status
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link" data-page="analytics">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25A1.125 1.125 0 019.75 19.875V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                        Grid Analytics
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link" data-page="settings">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h3m-6.75 3h9.75M6.75 12h9.75m-9.75 3h9.75m-6.75 3h3m-9.75-12h16.5a1.5 1.5 0 011.5 1.5v16.5a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
+                        </svg>
+                        Settings
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-link" data-page="strategy">
+                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
+                        </svg>
+                        Strategy Guide
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 
+          MAIN CONTENT 
+        -->
+        <main class="main-content">
+            
+            <!-- ======================= -->
+            <!--    PAGE 1: DASHBOARD    -->
+            <!-- ======================= -->
+            <section id="page-dashboard" class="page-content active">
+                <header class="header">
+                    <h1>Dashboard Overview</h1>
+                    <div class="user-info"><span>Welcome, User</span></div>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Welcome to your Dashboard!</strong> This is your high-level overview of the entire fleet and grid.
+                    <ul>
+                        <li><strong>KPI Cards:</strong> Quick snapshots of your fleet's status, costs, and grid load.</li>
+                        <li><strong>Grid Load Chart:</strong> This chart shows the projected energy demand (Net Load) vs. the final demand *after* your V2G fleet helps out (Final Load). This visualizes your cost savings.</li>
+                    </ul>
+                </div>
+
+                <section class="kpi-cards">
+                    <div class="card">
+                        <h3>Vehicles Registered / Fleet Size</h3>
+                        <p id="kpi-vehicles-online">-- / --</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total Energy Cost (Today)</h3>
+                        <p id="kpi-energy-cost">--</p>
+                    </div>
+                    <div class="card">
+                        <h3>Grid Status</h3>
+                        <p id="kpi-grid-status">--</p>
+                    </div>
+                    <div class="card">
+                        <h3>Current Peak Load</h3>
+                        <p id="kpi-peak-load">-- MW</p>
+                    </div>
+                </section>
+
+                <section class="chart-container-wrapper">
+                    <div class="chart-container">
+                        <h3>Grid Load (24h)</h3>
+                        <canvas id="gridLoadChart"></canvas>
+                    </div>
+                </section>
+            </section>
+
+            <!-- ======================= -->
+            <!--   PAGE 2: FLEET STATUS  -->
+            <!-- ======================= -->
+            <section id="page-fleet" class="page-content">
+                <header class="header">
+                    <h1>Fleet Status</h1>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Manage Your Fleet.</strong> Add new vehicles using the form. You can also change the live status of any vehicle by clicking the dropdown in the 'Status' column.
+                </div>
+                
+                <div class="form-container">
+                    <form id="add-vehicle-form" class="form-container-grid">
+                        <div class="form-group">
+                            <label for="vehicle-id">Vehicle ID (e.g., Bus-06)</label>
+                            <input type="text" id="vehicle-id" class="form-input" required>
+                        </div>
+                         <div class="form-group">
+                            <label for="vehicle-next-departure">Next Departure (e.g., 8:00 AM)</label>
+                            <input type="text" id="vehicle-next-departure" class="form-input" value="8:00 AM" required>
+                        </div>
+                        <button type="submit" class="button-primary">Add Vehicle</button>
+                    </form>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Status</th>
+                                <th>Battery (SoC)</th>
+                                <th>Next Departure</th>
+                                <th>System Health</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fleet-table-body">
+                            <!-- JS generates content here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ======================= -->
+            <!--  PAGE 3: GRID ANALYTICS -->
+            <!-- ======================= -->
+            <section id="page-analytics" class="page-content">
+                <header class="header">
+                    <h1>Grid Analytics</h1>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Historical Analytics.</strong> This page shows you the long-term impact and savings from your V2G strategy.
+                    <ul>
+                        <li><strong>KPI Cards:</strong> Show your total cost and CO₂ savings over the last 30 days.</li>
+                        <li><strong>Historical Cost Chart:</strong> This bar chart tracks your daily energy costs, helping you spot trends.</li>
+                    </ul>
+                </div>
+
+                <section class="kpi-cards">
+                    <div class="card">
+                        <h3>30-Day Cost Savings</h3>
+                        <p id="kpi-cost-savings">--</p>
+                    </div>
+                    <div class="card">
+                        <h3>Total CO₂ Saved</h3>
+                        <p id="kpi-co2-saved">1.2 Tons</p> 
+                    </div>
+                    <div class="card">
+                        <h3>Avg. Peak Shaved (30-Day)</h3>
+                        <p id="kpi-peak-shaved">18.5 MW</p> 
+                    </div>
+                </section>
+                
+                <section class="chart-container-wrapper">
+                    <div class="chart-container">
+                        <h3>Historical Energy Cost (Last 30 Days)</h3>
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </section>
+            </section>
+            
+            <!-- ======================= -->
+            <!--    PAGE 4: SETTINGS     -->
+            <!-- ======================= -->
+            <section id="page-settings" class="page-content">
+                <header class="header">
+                    <h1>Settings</h1>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Configure Your Fleet.</strong> These settings control the logic for your entire fleet's charging strategy. Changes saved here will update the dashboard and strategy guide.
+                    <ul>
+                        <li><strong>Fleet Size & Chargers:</strong> Used to calculate total capacity and charging ratios.</li>
+                        <li><strong>Prices (₹):</strong> Define peak/off-peak hours to optimize charging.</li>
+                        <li><strong>Charging Strategy:</strong> Select the default logic (V2G, Smart, or Dumb).</li>
+                    </ul>
+                </div>
+
+                <div class="form-container">
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label for="setting-fleet-size">Fleet Size (Total Vehicles)</label>
+                            <input type="number" id="setting-fleet-size" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-num-chargers">Number of Chargers</label>
+                            <input type="number" id="setting-num-chargers" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-battery-size">Average Battery Size (kWh)</label>
+                            <input type="number" id="setting-battery-size" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-peak-price">Peak Price (₹/MWh)</label>
+                            <input type="number" id="setting-peak-price" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-offpeak-price">Off-Peak Price (₹/MWh)</label>
+                            <input type="number" id="setting-offpeak-price" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-strategy">Default Charging Strategy</label>
+                            <select id="setting-strategy" class="form-input">
+                                <option value="v2g">V2G (Peak-Shave)</option>
+                                <option value="smart">Smart Charging (Valley-Fill)</option>
+                                <option value'="dumb">Dumb Charging</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="button-primary">Save Settings</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ======================= -->
+            <!--  PAGE 5: STRATEGY GUIDE -->
+            <!-- ======================= -->
+            <section id="page-strategy" class="page-content">
+                <header class="header">
+                    <h1>Charging Strategy Guide</h1>
+                </header>
+
+                <div class="info-box">
+                    <button class="info-box-hide">&times;</button>
+                    <strong>Live Depot Visualization.</strong> Your strategy depends on your "Vehicle-to-Charger Ratio".
+                    <br>
+                    Your current ratio is: <strong id="strategy-ratio">-- Vehicles / -- Chargers</strong>
+                </div>
+
+                <!-- NEW: Pictorial Visualization -->
+                <div class="card">
+                    <h3>Live Depot Status</h3>
+                    <div class="strategy-visual-container">
+                        <strong>Chargers (<span id="charger-count">--</span>)</strong>
+                        <div id="charger-bay-visual" class="icon-bay">
+                            <!-- JS will populate this -->
+                        </div>
+                        <strong>Vehicles (<span id="vehicle-count">--</span>)</strong>
+                        <div id="vehicle-depot-visual" class="icon-bay">
+                            <!-- JS will populate this -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NEW: Dynamic Recommendation Card -->
+                <div class="card strategy-card">
+                    <h3>Strategy Recommendation</h3>
+                    <p id="strategy-recommendation-text">
+                        <!-- JS will populate this -->
+                    </p>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Wait for the DOM to be fully loaded before running the script
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // =========================================================================
+            // --- GLOBAL APPLICATION STATE ---
+            // =========================================================================
+            let appState = {
+                settings: {
+                    fleetSize: 50,
+                    numChargers: 20, 
+                    avgBattery: 70,
+                    peakPrice: 12000,
+                    offPeakPrice: 2500,
+                    strategy: 'v2g'
+                },
+                fleet: [
+                    { id: 'Bus-01', status: 'Charging', soc: 85, next: '7:00 AM', health: 'Good' },
+                    { id: 'Bus-02', status: 'Discharging', soc: 60, next: '7:00 AM', health: 'Good' },
+                    { id: 'Bus-03', status: 'Parked', soc: 95, next: '7:15 AM', health: 'Good' },
+                    { id: 'Maint-01', status: 'In-Use', soc: 40, next: 'N/A', health: 'Good' },
+                    { id: 'Bus-04', status: 'Charging', soc: 30, next: '7:15 AM', health: 'Check Battery' },
+                    { id: 'Bus-05', status: 'Parked', soc: 100, next: '7:30 AM', health: 'Good' },
+                    { id: 'Maint-02', status: 'Charging', soc: 70, next: '8:00 AM', health: 'Good' },
+                ],
+                analytics: {
+                    costSavings: 412030,
+                    co2Saved: '1.2 Tons',
+                    peakShaved: '18.5 MW',
+                    todayCost: 120450,
+                    gridStatus: 'Stable',
+                    peakLoad: '110 MW'
+                }
+            };
+            
+            const VEHICLE_STATUSES = ['Parked', 'Charging', 'Discharging', 'In-Use'];
+
+            // --- SVG ICONS for visualization ---
+            const busIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.921 1.913A.375.375 0 0017.625.375H6.375a.375.375 0 00-.296 1.538L3.02 9.578A.375.375 0 003 9.75v6.375c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V15h15.25v1.125c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V9.75a.375.375 0 00-.02-1.172l-3.059-7.665zM5.106 9h13.789l2.25 5.625H2.856L5.106 9zM6.75 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5zM17.25 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" />
+                                </svg>`;
+            const chargerIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                      <path d="M11.03 2.22a.75.75 0 0 0-1.06 0l-7.25 7.25a.75.75 0 0 0 0 1.06l7.25 7.25a.75.75 0 1 0 1.06-1.06L4.56 10l6.47-6.47a.75.75 0 0 0 0-1.06Z" clip-rule="evenodd" />
+                                      <path d="M14.78 2.22a.75.75 0 0 0-1.06 0l-7.25 7.25a.75.75 0 0 0 0 1.06l7.25 7.25a.75.75 0 1 0 1.06-1.06L8.06 10l6.47-6.47a.75.75 0 0 0 0-1.06Z" clip-rule="evenodd" />
+                                    </svg>`; // Simple plug-like icon
+            // A better plug icon
+            const plugIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                  <path d="M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .976-.05 2.5 2.5 0 0 1 3.22-4.498l1.172-1.172Z" />
+                                  <path d="M7.768 15.768a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.06-1.06l-1.224 1.224a4 4 0 0 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865.75.75 0 0 0-.976.05 2.5 2.5 0 0 1-3.22 4.498l-1.172 1.172Z" />
+                                </svg>`;
+
+
+            // --- CHART.JS GLOBAL CONFIG (FOR DARK MODE) ---
+            Chart.defaults.color = '#d1d5db';
+            Chart.defaults.borderColor = '#374151';
+            Chart.defaults.plugins.legend.position = 'bottom';
+            Chart.defaults.plugins.legend.labels.color = '#d1d5db';
+            
+            let costChartInstance = null;
+            let gridLoadChartInstance = null;
+
+            // =========================================================================
+            // --- HELPER FUNCTIONS ---
+            // =========================================================================
+            
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('en-IN', { 
+                    style: 'currency', 
+                    currency: 'INR',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                }).format(value);
+            }
+
+            // =========================================================================
+            // --- RENDER FUNCTIONS ---
+            // =========================================================================
+            
+            function renderDashboard() {
+                const { fleet, settings, analytics } = appState;
+                document.getElementById('kpi-vehicles-online').innerText = `${fleet.length} / ${settings.fleetSize}`;
+                document.getElementById('kpi-energy-cost').innerText = formatCurrency(analytics.todayCost);
+                document.getElementById('kpi-grid-status').innerText = analytics.gridStatus;
+                document.getElementById('kpi-peak-load').innerText = `${analytics.peakLoad}`;
+            }
+
+            function renderFleetTable() {
+                const tableBody = document.getElementById('fleet-table-body');
+                if (!tableBody) return;
+
+                tableBody.innerHTML = ''; 
+                
+                const statusClasses = {
+                    'Charging': 'status-charging',
+                    'Discharging': 'status-discharging',
+                    'Parked': 'status-parked',
+                    'In-Use': 'status-in-use'
+                };
+
+                appState.fleet.forEach(vehicle => {
+                    const row = document.createElement('tr');
+                    const statusClass = statusClasses[vehicle.status] || 'status-parked';
+
+                    const statusOptions = VEHICLE_STATUSES.map(status => {
+                        const selected = (status === vehicle.status) ? 'selected' : '';
+                        return `<option value="${status}" ${selected}>${status}</option>`;
+                    }).join('');
+
+                    row.innerHTML = `
+                        <td><strong>${vehicle.id}</strong></td>
+                        <td>
+                            <select class="vehicle-status-select ${statusClass}" data-vehicle-id="${vehicle.id}">
+                                ${statusOptions}
+                            </select>
+                        </td>
+                        <td>${vehicle.soc}%</td>
+                        <td>${vehicle.next}</td>
+                        <td>${vehicle.health}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+
+            function renderAnalytics() {
+                const { analytics } = appState;
+                document.getElementById('kpi-cost-savings').innerText = formatCurrency(analytics.costSavings);
+                document.getElementById('kpi-co2-saved').innerText = analytics.co2Saved;
+                document.getElementById('kpi-peak-shaved').innerText = analytics.peakShaved;
+            }
+
+            function renderSettingsForm() {
+                const { settings } = appState;
+                document.getElementById('setting-fleet-size').value = settings.fleetSize;
+                document.getElementById('setting-num-chargers').value = settings.numChargers;
+                document.getElementById('setting-battery-size').value = settings.avgBattery;
+                document.getElementById('setting-peak-price').value = settings.peakPrice;
+                document.getElementById('setting-offpeak-price').value = settings.offPeakPrice;
+                document.getElementById('setting-strategy').value = settings.strategy;
+            }
+            
+            // NEW: Renders dynamic pictorial guide
+            function renderStrategyGuide() {
+                const page = document.getElementById('page-strategy');
+                if (!page.classList.contains('active')) return; // Don't render if not visible
+
+                const { fleet, settings } = appState;
+                const numChargers = settings.numChargers;
+                const numVehicles = fleet.length;
+
+                // Get containers
+                const chargerBay = document.getElementById('charger-bay-visual');
+                const vehicleDepot = document.getElementById('vehicle-depot-visual');
+                const chargerCountEl = document.getElementById('charger-count');
+                const vehicleCountEl = document.getElementById('vehicle-count');
+                const ratioEl = document.getElementById('strategy-ratio');
+                const recommendationEl = document.getElementById('strategy-recommendation-text');
+
+                // Clear existing icons
+                chargerBay.innerHTML = '';
+                vehicleDepot.innerHTML = '';
+
+                // Update counts
+                chargerCountEl.innerText = numChargers;
+                vehicleCountEl.innerText = numVehicles;
+                ratioEl.innerText = `${numVehicles} Vehicles / ${numChargers} Chargers`;
+
+                // Get vehicle statuses
+                const chargingVehicles = fleet.filter(v => v.status === 'Charging');
+                const dischargingVehicles = fleet.filter(v => v.status === 'Discharging');
+                
+                // Render Chargers
+                for (let i = 0; i < numChargers; i++) {
+                    const chargerIcon = document.createElement('div');
+                    chargerIcon.className = 'charger-icon-visual';
+                    let statusClass = 'idle';
+                    let svg = plugIconSVG.replace('currentColor', '#4b5563'); // Default idle color
+
+                    if (i < chargingVehicles.length) {
+                        statusClass = 'status-charging';
+                        svg = plugIconSVG.replace('currentColor', '#16a34a'); // Green
+                    } else if (i < chargingVehicles.length + dischargingVehicles.length) {
+                        statusClass = 'status-discharging';
+                        svg = plugIconSVG.replace('currentColor', '#d97706'); // Yellow
+                    }
+                    
+                    chargerIcon.classList.add(statusClass);
+                    chargerIcon.innerHTML = svg;
+                    chargerBay.appendChild(chargerIcon);
+                }
+                
+                // Render Buses
+                fleet.forEach(vehicle => {
+                    const busIcon = document.createElement('div');
+                    busIcon.className = 'bus-icon-visual';
+                    let statusClass = 'status-parked';
+                    if (vehicle.status === 'Charging') statusClass = 'status-charging';
+                    if (vehicle.status === 'Discharging') statusClass = 'status-discharging';
+                    if (vehicle.status === 'In-Use') statusClass = 'status-in-use';
+                    
+                    busIcon.classList.add(statusClass);
+                    busIcon.innerHTML = busIconSVG;
+                    vehicleDepot.appendChild(busIcon);
+                });
+                
+                // Render Recommendation Text
+                if (numVehicles > numChargers) {
+                    recommendationEl.innerHTML = `
+                        <strong>You have a "Constrained" Depot.</strong>
+                        <p>With more vehicles than chargers, your system must be smart.</p>
+                        <ul>
+                            <li><strong>Recommendation:</strong> Use "V2G (Peak-Shave)" or "Smart Charging".</li>
+                            <li><strong>How it works:</strong> The system will prioritize vehicles with the earliest departure times and rotate them on the chargers throughout the off-peak night.</li>
+                            <li><strong>V2G Benefit:</strong> Vehicles that are not charging can be used to sell power back to the grid (discharging) during peak hours, maximizing your revenue.</li>
+                        </ul>
+                    `;
+                } else {
+                     recommendationEl.innerHTML = `
+                        <strong>You have an "Ideal" or "Surplus" Depot.</strong>
+                        <p>With at least one charger per vehicle, your logic is simpler.</p>
+                        <ul>
+                            <li><strong>Recommendation:</strong> Use "Smart Charging" to minimize costs by charging all vehicles during the cheapest off-peak hours.</li>
+                            <li><strong>V2G Benefit:</strong> "V2G (Peak-Shave)" is still highly effective. You can have all vehicles discharge during peak price hours and then recharge during the off-peak valley.</li>
+                        </ul>
+                    `;
+                }
+            }
+
+            // =========================================================================
+            // --- CHARTING FUNCTIONS ---
+            // =========================================================================
+            
+            function renderGridLoadChart() {
+                const ctx = document.getElementById('gridLoadChart');
+                if (!ctx) return; 
+
+                const hours = [
+                    '12am', '1am', '2am', '3am', '4am', '5am', '6am', '7am', '8am', '9am',
+                    '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm', '5pm', '6pm',
+                    '7pm', '8pm', '9pm', '10pm', '11pm'
+                ];
+                
+                const netLoad = [
+                    100, 80, 70, 65, 60, 65, 80, 110, 130, 140, 150, 155, 150, 140,
+                    130, 135, 145, 180, 220, 210, 190, 170, 150, 120
+                ];
+                
+                const fleetCharge = [
+                    0, 30, 30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -20,
+                    -20, 0, 0, 0, 0
+                ]; 
+
+                const finalLoad = netLoad.map((load, index) => load + fleetCharge[index]);
+
+                if (gridLoadChartInstance) {
+                    gridLoadChartInstance.destroy();
+                }
+                
+                gridLoadChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: hours,
+                        datasets: [
+                            {
+                                label: 'Net Load (No Fleet)',
+                                data: netLoad,
+                                borderColor: 'rgb(239, 68, 68)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'Final Load (With V2G Fleet)',
+                                data: finalLoad,
+                                borderColor: 'rgb(14, 165, 233)',
+                                backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Power (MW)' } },
+                            x: { title: { display: true, text: 'Hour of Day' } }
+                        },
+                        plugins: { tooltip: { mode: 'index', intersect: false } }
+                    }
+                });
+            }
+            
+            function renderCostChart() {
+                const ctx = document.getElementById('costChart');
+                if (!ctx) return; 
+
+                const days = Array.from({length: 30}, (_, i) => `Day ${i + 1}`);
+                const costs = Array.from({length: 30}, () => Math.floor(Math.random() * (15000 - 8000 + 1) + 8000));
+
+                if (costChartInstance) {
+                    costChartInstance.destroy();
+                }
+
+                costChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: days,
+                        datasets: [{
+                            label: 'Daily Cost (₹)',
+                            data: costs,
+                            backgroundColor: 'rgba(14, 165, 233, 0.6)',
+                            borderColor: 'rgb(14, 165, 233)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { 
+                                beginAtZero: true, 
+                                title: { display: true, text: 'Cost (₹)' },
+                                ticks: {
+                                    callback: function(value, index, values) {
+                                        return '₹' + (value / 1000) + 'k';
+                                    }
+                                }
+                            },
+                            x: { title: { display: true, text: 'Date' }, grid: { display: false } }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Cost: ${formatCurrency(context.parsed.y)}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // =========================================================================
+            // --- EVENT LISTENER INITIALIZERS ---
+            // =========================================================================
+            
+            function initSettingsPage() {
+                const form = document.getElementById('settings-form');
+                if (!form) return; 
+
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault(); 
+                    
+                    appState.settings.fleetSize = parseInt(document.getElementById('setting-fleet-size').value, 10);
+                    appState.settings.numChargers = parseInt(document.getElementById('setting-num-chargers').value, 10);
+                    appState.settings.avgBattery = parseInt(document.getElementById('setting-battery-size').value, 10);
+                    appState.settings.peakPrice = parseInt(document.getElementById('setting-peak-price').value, 10);
+                    appState.settings.offPeakPrice = parseInt(document.getElementById('setting-offpeak-price').value, 10);
+                    appState.settings.strategy = document.getElementById('setting-strategy').value;
+                    
+                    console.log('Settings Saved:', appState.settings);
+                    
+                    renderDashboard(); 
+                    renderStrategyGuide(); // Update strategy page
+                    
+                    const button = form.querySelector('button');
+                    button.innerText = 'Settings Saved!';
+                    button.style.backgroundColor = '#16a34a'; // Green
+                    
+                    setTimeout(() => {
+                        button.innerText = 'Save Settings';
+                        button.style.backgroundColor = '#0ea5e9'; // Back to blue
+                    }, 2000);
+                });
+            }
+            
+            function initFleetPage() {
+                const form = document.getElementById('add-vehicle-form');
+                const tableBody = document.getElementById('fleet-table-body');
+                if (!form || !tableBody) return;
+                
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    
+                    const idInput = document.getElementById('vehicle-id');
+                    const nextInput = document.getElementById('vehicle-next-departure');
+                    
+                    const newVehicle = {
+                        id: idInput.value,
+                        status: 'Parked',
+                        soc: 100,
+                        next: nextInput.value,
+                        health: 'Good'
+                    };
+                    
+                    appState.fleet.push(newVehicle);
+                    console.log('Vehicle Added:', newVehicle);
+                    
+                    renderFleetTable();
+                    renderDashboard(); 
+                    renderStrategyGuide(); // Update strategy page
+                    
+                    idInput.value = '';
+                    nextInput.value = '8:00 AM';
+                });
+                
+                tableBody.addEventListener('change', function(event) {
+                    if (event.target.classList.contains('vehicle-status-select')) {
+                        const vehicleId = event.target.dataset.vehicleId;
+                        const newStatus = event.target.value;
+                        
+                        const vehicle = appState.fleet.find(v => v.id === vehicleId);
+                        if (vehicle) {
+                            vehicle.status = newStatus;
+                            console.log(`Vehicle ${vehicleId} status changed to ${newStatus}`);
+                        }
+                        
+                        renderFleetTable();
+                        renderStrategyGuide(); // Update strategy page
+                    }
+                });
+            }
+
+            function initNavigation() {
+                const navLinks = document.querySelectorAll('.nav-link');
+                const contentPages = document.querySelectorAll('.page-content');
+
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function(event) {
+                        event.preventDefault(); 
+                        
+                        const targetPageId = 'page-' + this.getAttribute('data-page');
+
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        contentPages.forEach(p => p.classList.remove('active'));
+
+                        this.classList.add('active');
+                        const targetPage = document.getElementById(targetPageId);
+                        targetPage.classList.add('active');
+                        
+                        // NEW: Re-render strategy guide ONLY when it's clicked
+                        if (targetPageId === 'page-strategy') {
+                            renderStrategyGuide();
+                        }
+                        // Re-render charts only when their pages are clicked (prevents chart.js errors)
+                        if (targetPageId === 'page-dashboard') {
+                            renderGridLoadChart();
+                        }
+                        if (targetPageId === 'page-analytics') {
+                            renderCostChart();
+                        }
+                    });
+                });
+            }
+            
+            function initInfoBoxes() {
+                const hideButtons = document.querySelectorAll('.info-box-hide');
+                hideButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        this.closest('.info-box').style.display = 'none';
+                    });
+                });
+            }
+
+            // =========================================================================
+            // --- APP INITIALIZATION (Runs on Page Load) ---
+            // =========================================================================
+            
+            initNavigation(); // <-- Fix: Removed the incorrect "function" keyword here.
+            initInfoBoxes();
+            initSettingsPage();
+            initFleetPage();
+            
+            // Perform the initial render of all data-driven components
+            renderDashboard();
+            renderFleetTable();
+            renderAnalytics();
+            renderSettingsForm();
+            
+            // Only render charts for the *active* page on load
+            renderGridLoadChart(); 
+            // renderCostChart(); // Not active on load
+            // renderStrategyGuide(); // Not active on load
+
+        });
+    </script>
+</body>
+</html>
