@@ -3,122 +3,252 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Fleet Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <title>My-Fleet | V2G Smart Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- STYLES CONSOLIDATED FROM Complete.css --- */
+        :root {
+            --bg-dark: #111827;
+            --card-bg: #1f2937;
+            --border-color: #374151;
+            --accent-blue: #0ea5e9;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 100vh;
+            grid-template-areas: "sidebar main";
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--card-bg);
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .sidebar ul { list-style: none; padding: 0; }
+        .sidebar ul li { margin-bottom: 10px; }
+        .sidebar ul li a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .sidebar ul li a.active, .sidebar ul li a:hover {
+            background-color: var(--accent-blue);
+            color: #fff;
+        }
+
+        .sidebar-icon { width: 20px; height: 20px; margin-right: 12px; }
+
+        /* Main Content & Section Toggling */
+        .main-content {
+            grid-area: main;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* KPI Cards & Tables */
+        .kpi-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .card { background-color: var(--card-bg); border-radius: 8px; padding: 20px; border: 1px solid var(--border-color); }
+        .card h3 { font-size: 0.9rem; color: var(--text-muted); margin-top: 0; }
+        .card p { font-size: 1.8rem; font-weight: 600; margin: 0; }
+
+        .info-box { background-color: var(--card-bg); border-left: 4px solid var(--accent-blue); padding: 16px; margin-bottom: 24px; border-radius: 6px; font-size: 0.9rem; }
+        
+        table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        thead th { background-color: #374151; color: var(--text-muted); }
+
+        /* Forms */
+        .form-container { background-color: var(--card-bg); padding: 24px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 24px; }
+        .form-input { width: 100%; padding: 10px; border-radius: 6px; background: #374151; border: 1px solid #4b5563; color: white; margin-bottom: 15px; }
+        .button-primary { background: var(--accent-blue); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+        /* Strategy Visuals */
+        .icon-bay { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; background: #111827; min-height: 40px; margin-top: 10px; }
+        .bus-icon-visual, .charger-icon-visual { width: 24px; height: 36px; border-radius: 4px; border: 2px solid #4b5563; display: flex; align-items: center; justify-content: center; }
+        .status-charging { border-color: #16a34a; background: #166534; }
+        .status-discharging { border-color: #d97706; background: #92400e; }
+    </style>
 </head>
 <body>
 
-    <div class="dashboard-container">
-        <!-- 
-          SIDEBAR 
-        -->
-        <nav class="sidebar">
-            <h2 class="sidebar-header">My-Fleet</h2>
-            <ul>
-                <li>
-                    <!-- Set 'active' and update href -->
-                    <a href="index.html" class="nav-link active" data-page="dashboard">
-                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM10 6v12M14 6v12M4 10h16M4 14h16" />
-                        </svg>
-                        Dashboard
-                    </a>
-                </li>
-                <li>
-                    <!-- Update href -->
-                    <a href="fleet.html" class="nav-link" data-page="fleet">
-                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M17.921 1.913A.375.375 0 0017.625.375H6.375a.375.375 0 00-.296 1.538L3.02 9.578A.375.375 0 003 9.75v6.375c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V15h15.25v1.125c0 .207.168.375.375.375h.625a.375.375 0 00.375-.375V9.75a.375.375 0 00-.02-1.172l-3.059-7.665zM5.106 9h13.789l2.25 5.625H2.856L5.106 9zM6.75 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5zM17.25 18a2.25 2.25 0 100 4.5 2.25 2.25 0 000-4.5z" />
-                        </svg>
-                        Fleet Status
-                    </a>
-                </li>
-                <li>
-                    <!-- Update href -->
-                    <a href="analytics.html" class="nav-link" data-page="analytics">
-                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25A1.125 1.125 0 019.75 19.875V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                        </svg>
-                        Grid Analytics
-                    </a>
-                </li>
-                <li>
-                    <!-- Update href -->
-                    <a href="settings.html" class="nav-link" data-page="settings">
-                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h3m-6.75 3h9.75M6.75 12h9.75m-9.75 3h9.75m-6.75 3h3m-9.75-12h16.5a1.5 1.5 0 011.5 1.5v16.5a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5V5.25a1.5 1.5 0 011.5-1.5z" />
-                        </svg>
-                        Settings
-                    </a>
-                </li>
-                <li>
-                    <!-- Update href -->
-                    <a href="strategy.html" class="nav-link" data-page="strategy">
-                        <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
-                        </svg>
-                        Strategy Guide
-                    </a>
-                </li>
-            </ul>
-        </nav>
+<div class="dashboard-container">
+    <nav class="sidebar">
+        <h2 class="sidebar-header">My-Fleet</h2>
+        <ul>
+            <li><a href="#" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+            <li><a href="#" class="nav-link" data-page="fleet">Fleet Status</a></li>
+            <li><a href="#" class="nav-link" data-page="analytics">Grid Analytics</a></li>
+            <li><a href="#" class="nav-link" data-page="settings">Settings</a></li>
+            <li><a href="#" class="nav-link" data-page="strategy">Strategy Guide</a></li>
+        </ul>
+    </nav>
 
-        <!-- 
-          MAIN CONTENT 
-        -->
-        <main class="main-content">
-            
-            <!-- ======================= -->
-            <!--    PAGE 1: DASHBOARD    -->
-            <!-- ======================= -->
-            <!-- Set 'active' -->
-            <section id="page-dashboard" class="page-content active">
-                <header class="header">
-                    <h1>Dashboard Overview</h1>
-                    <div class="user-info"><span>Welcome, User</span></div>
-                </header>
+    <main class="main-content">
+        <section id="page-dashboard" class="page-content active">
+            <h1>Dashboard Overview</h1>
+            <div class="kpi-cards">
+                <div class="card"><h3>Vehicles Online</h3><p id="kpi-vehicles-online">-- / --</p></div>
+                <div class="card"><h3>Daily Energy Cost</h3><p id="kpi-energy-cost">--</p></div>
+                <div class="card"><h3>Grid Status</h3><p id="kpi-grid-status">Stable</p></div>
+                <div class="card"><h3>Peak Load</h3><p id="kpi-peak-load">-- MW</p></div>
+            </div>
+            <div class="card" style="height: 400px;">
+                <h3>Grid Load (24h)</h3>
+                <canvas id="gridLoadChart"></canvas>
+            </div>
+        </section>
 
-                <div class="info-box">
-                    <button class="info-box-hide">&times;</button>
-                    <strong>Welcome to your Dashboard!</strong> This is your high-level overview of the entire fleet and grid.
-                    <ul>
-                        <li><strong>KPI Cards:</strong> Quick snapshots of your fleet's status, costs, and grid load.</li>
-                        <li><strong>Grid Load Chart:</strong> This chart shows the projected energy demand (Net Load) vs. the final demand *after* your V2G fleet helps out (Final Load). This visualizes your cost savings.</li>
-                    </ul>
-                </div>
+        <section id="page-fleet" class="page-content">
+            <h1>Fleet Status</h1>
+            <div class="form-container">
+                <form id="add-vehicle-form">
+                    <input type="text" id="vehicle-id" class="form-input" placeholder="Vehicle ID (e.g. Bus-09)" required>
+                    <button type="submit" class="button-primary">Add Vehicle</button>
+                </form>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Status</th><th>Battery</th><th>Departure</th></tr>
+                </thead>
+                <tbody id="fleet-table-body"></tbody>
+            </table>
+        </section>
 
-                <section class="kpi-cards">
-                    <div class="card">
-                        <h3>Vehicles Registered / Fleet Size</h3>
-                        <p id="kpi-vehicles-online">-- / --</p>
-                    </div>
-                    <div class="card">
-                        <h3>Total Energy Cost (Today)</h3>
-                        <p id="kpi-energy-cost">--</p>
-                    </div>
-                    <div class="card">
-                        <h3>Grid Status</h3>
-                        <p id="kpi-grid-status">--</p>
-                    </div>
-                    <div class="card">
-                        <h3>Current Peak Load</h3>
-                        <p id="kpi-peak-load">-- MW</p>
-                    </div>
-                </section>
+        <section id="page-analytics" class="page-content">
+            <h1>Grid Analytics</h1>
+            <div class="kpi-cards">
+                <div class="card"><h3>30-Day Savings</h3><p id="kpi-cost-savings">--</p></div>
+                <div class="card"><h3>CO₂ Saved</h3><p>1.2 Tons</p></div>
+            </div>
+            <div class="card" style="height: 400px;">
+                <canvas id="costChart"></canvas>
+            </div>
+        </section>
 
-                <section class="chart-container-wrapper">
-                    <div class="chart-container">
-                        <h3>Grid Load (24h)</h3>
-                        <canvas id="gridLoadChart"></canvas>
-                    </div>
-                </section>
-            </section>
-        </main>
-    </div>
+        <section id="page-settings" class="page-content">
+            <h1>Settings</h1>
+            <div class="form-container">
+                <label>Fleet Size</label>
+                <input type="number" id="setting-fleet-size" class="form-input" value="50">
+                <label>Number of Chargers</label>
+                <input type="number" id="setting-num-chargers" class="form-input" value="20">
+                <button id="save-settings" class="button-primary">Save Config</button>
+            </div>
+        </section>
 
-    <!-- Add script links -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="script.js"></script>
-    
+        <section id="page-strategy" class="page-content">
+            <h1>Strategy Guide</h1>
+            <div class="info-box">Ratio: <strong id="strategy-ratio">--</strong></div>
+            <div class="card">
+                <h3>Depot Visualization</h3>
+                <div id="charger-bay-visual" class="icon-bay"></div>
+                <div id="vehicle-depot-visual" class="icon-bay"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    /* --- LOGIC CONSOLIDATED FROM script.js --- */
+    document.addEventListener('DOMContentLoaded', () => {
+        let appState = {
+            settings: { fleetSize: 50, numChargers: 20 },
+            fleet: [
+                { id: 'Bus-01', status: 'Charging', soc: 85, next: '7:00 AM' },
+                { id: 'Bus-02', status: 'Discharging', soc: 60, next: '7:00 AM' }
+            ]
+        };
+
+        // Navigation Switcher
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.dataset.page;
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                document.getElementById(`page-${target}`).classList.add('active');
+                
+                if(target === 'dashboard') renderCharts();
+                if(target === 'strategy') renderDepot();
+            });
+        });
+
+        function renderFleet() {
+            const body = document.getElementById('fleet-table-body');
+            body.innerHTML = appState.fleet.map(v => `
+                <tr>
+                    <td>${v.id}</td>
+                    <td>${v.status}</td>
+                    <td>${v.soc}%</td>
+                    <td>${v.next}</td>
+                </tr>
+            `).join('');
+            document.getElementById('kpi-vehicles-online').innerText = `${appState.fleet.length} / ${appState.settings.fleetSize}`;
+        }
+
+        function renderCharts() {
+            const ctx = document.getElementById('gridLoadChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'Net Load',
+                        data: [100, 90, 80, 70, 60, 70, 110, 150, 180, 200, 190, 180, 170, 160, 180, 220, 250, 240, 210, 180, 150, 120, 110, 100],
+                        borderColor: '#0ea5e9',
+                        tension: 0.3
+                    }]
+                }
+            });
+        }
+
+        function renderDepot() {
+            const bay = document.getElementById('charger-bay-visual');
+            bay.innerHTML = Array.from({length: appState.settings.numChargers}, () => 
+                `<div class="charger-icon-visual">🔌</div>`
+            ).join('');
+            document.getElementById('strategy-ratio').innerText = `${appState.fleet.length} Vehicles / ${appState.settings.numChargers} Chargers`;
+        }
+
+        renderFleet();
+        renderCharts();
+    });
+</script>
 </body>
 </html>
